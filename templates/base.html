@@ -1,0 +1,102 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Local Link — Home Service Marketplace{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+  <meta name="description" content="{% block meta_description %}Local Link connects you with verified, top-rated local professionals for all your home service needs.{% endblock %}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dark: { 900: '#0a0a1a', 800: '#0f0f23', 700: '#16213e', 600: '#1e2a4a', 500: '#2a2a4a', 400: '#3a3a5c' },
+            accent: { DEFAULT: '#e94560', dark: '#c73a52' },
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="{% static 'css/pages.css' %}">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-dark-800 text-gray-300 font-sans" data-page="{% block page_id %}home{% endblock %}">
+
+  {% include 'partials/navbar.html' %}
+
+  {% if messages %}
+  <div id="django-messages" style="display:none">
+    {% for message in messages %}
+    <span data-type="{{ message.tags }}">{{ message }}</span>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+
+  {% block footer %}
+  <footer class="bg-dark-900 pt-16">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+        <!-- Brand -->
+        <div>
+          <a href="{% url 'home' %}" class="flex items-center gap-2 text-white font-bold text-xl mb-4">
+            <div class="w-9 h-9 bg-accent rounded-lg flex items-center justify-center text-white text-sm">🔗</div>
+            Local Link
+          </a>
+          <p class="text-sm text-gray-500 leading-relaxed">Connecting homeowners with trusted local professionals. Quality. Trust. Convenience.</p>
+        </div>
+        <!-- Services -->
+        <div>
+          <h4 class="text-white font-semibold mb-4">Services</h4>
+          <ul class="space-y-2">
+            {% for s in all_services %}
+            <li><a href="{% url 'service_detail' s.slug %}" class="text-sm text-gray-500 hover:text-accent">{{ s.title }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        <!-- Company -->
+        <div>
+          <h4 class="text-white font-semibold mb-4">Company</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-sm text-gray-500 hover:text-accent">About Us</a></li>
+            <li><a href="#" class="text-sm text-gray-500 hover:text-accent">Careers</a></li>
+            <li><a href="#" class="text-sm text-gray-500 hover:text-accent">Blog</a></li>
+            <li><a href="#" class="text-sm text-gray-500 hover:text-accent">Contact</a></li>
+          </ul>
+        </div>
+        <!-- Support -->
+        <div>
+          <h4 class="text-white font-semibold mb-4">Support</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-sm text-gray-500 hover:text-accent">Help Center</a></li>
+            <li><a href="#" class="text-sm text-gray-500 hover:text-accent">Safety</a></li>
+            <li><a href="#" class="text-sm text-gray-500 hover:text-accent">Terms of Service</a></li>
+            <li><a href="#" class="text-sm text-gray-500 hover:text-accent">Privacy Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-dark-500 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <p class="text-sm text-gray-600">© 2026 Local Link. All rights reserved.</p>
+        <div class="flex gap-6">
+          <a href="#" class="text-sm text-gray-600 hover:text-accent">Privacy</a>
+          <a href="#" class="text-sm text-gray-600 hover:text-accent">Terms</a>
+          <a href="#" class="text-sm text-gray-600 hover:text-accent">Cookies</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <button id="scrollTop" aria-label="Scroll to top"
+    class="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-accent text-white border-none text-lg cursor-pointer flex items-center justify-center shadow-lg opacity-0 invisible transition-all z-50"
+  >▲</button>
+
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

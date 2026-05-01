@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static core_tags %}
+
+{% block title %}Book a Service — Local Link{% endblock %}
+{% block page_id %}booking{% endblock %}
+
+{% block content %}
+<!-- Page Hero -->
+<section class="pt-36 pb-16 bg-dark-900">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="text-sm text-gray-500 mb-4"><a href="{% url 'home' %}" class="text-gray-400 hover:text-white">Home</a> / <span>Booking</span></div>
+    <h1 class="text-4xl font-bold text-white mb-3">Book a Service</h1>
+    <p class="text-gray-400 text-lg">Fill in the details below to schedule your home service.</p>
+  </div>
+</section>
+
+<section class="py-10 pb-24 bg-dark-800">
+  <div class="max-w-6xl mx-auto px-6">
+    <!-- Tabs -->
+    <div class="flex gap-1 bg-dark-600 rounded-lg p-1 mb-8 max-w-sm">
+      <button class="booking-tab flex-1 py-3 text-center font-semibold text-sm rounded-md cursor-pointer border-none {% if tab != 'my-bookings' %}bg-dark-700 text-accent{% else %}bg-transparent text-gray-400{% endif %}" id="bookTab">Book Service</button>
+      <button class="booking-tab flex-1 py-3 text-center font-semibold text-sm rounded-md cursor-pointer border-none {% if tab == 'my-bookings' %}bg-dark-700 text-accent{% else %}bg-transparent text-gray-400{% endif %}" id="myBookingsTab">My Bookings</button>
+    </div>
+
+    <!-- BOOKING FORM -->
+    <div id="bookSection" {% if tab == 'my-bookings' %}style="display:none"{% endif %}>
+      {% if confirmation %}
+      <div class="bg-dark-700 border border-dark-500 rounded-2xl p-12 text-center max-w-2xl">
+        <div class="text-5xl mb-4">✅</div>
+        <h2 class="text-2xl font-bold text-white mb-2">Booking Confirmed!</h2>
+        <p class="text-gray-400 mb-6">Booking ID: <strong class="text-white">{{ confirmation.booking_id }}</strong></p>
+        <div class="inline-block text-left bg-dark-600 rounded-xl p-5 mb-6">
+          <p class="text-gray-300"><strong>{{ confirmation.service.icon }} {{ confirmation.service.title }}</strong> — {{ confirmation.sub_service.name }}</p>
+          <p class="text-gray-400">📅 {{ confirmation.date|date:"j M Y" }} at {{ confirmation.time }}</p>
+          <p class="text-gray-400">💰 ₹{{ confirmation.price }}</p>
+        </div>
+        <div class="flex gap-3 justify-center flex-wrap">
+          <a href="{% url 'booking' %}?tab=my-bookings" class="px-6 py-3 bg-accent text-white font-semibold rounded-lg">View My Bookings</a>
+          <a href="{% url 'services' %}" class="px-6 py-3 border border-dark-400 text-gray-400 rounded-lg hover:bg-dark-600">Book Another</a>
+        </div>
+      </div>
+      {% else %}
+      <div class="bg-dark-700 border border-dark-500 rounded-2xl p-8 max-w-2xl">
+        <h2 class="text-xl font-bold text-white mb-6">📅 Schedule Your Service</h2>
+        <form method="POST" action="{% url 'booking' %}" id="bookingForm">
+          {% csrf_token %}
+          <div class="mb-5">
+            <label class="block text-sm font-semibold text-gray-300 mb-2">Service Category <span class="text-red-500">*</span></label>
+            <select name="service" id="bookService" required class="w-full px-4 py-3 bg-dark-600 border border-dark-400 rounded-lg text-gray-200 text-sm outline-none focus:border-accent">
+              <option value="">Select a service</option>
+              {% for s in services %}<option value="{{ s.slug }}" {% if selected_service == s.slug %}selected{% endif %}>{{ s.icon }} {{ s.title }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-5">
+            <label class="block text-sm font-semibold text-gray-300 mb-2">Sub-Service <span class="text-red-500">*</span></label>
+            <select name="sub_service" id="bookSubService" required class="w-full px-4 py-3 bg-dark-600 border border-dark-400 rounded-lg text-gray-200 text-sm outline-none focus:border-accent">
+              <option value="">Select a sub-service</option>
+              {% for sub in sub_services %}<option value="{{ sub.id }}">{{ sub.name }} — ₹{{ sub.price }} ({{ sub.duration }})</option>{% endfor %}
+            </select>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+            <div>
+              <label class="block text-sm font-semibold text-gray-300 mb-2">Preferred Date <span class="text-red-500">*</span></label>
+              <input type="date" name="date" required class="w-full px-4 py-3 bg-dark-600 border border-dark-400 rounded-lg text-gray-200 text-sm outline-none focus:border-accent">
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-300 mb-2">Preferred Time <span class="text-red-500">*</span></label>
+              <select name="time" required class="w-full px-4 py-3 bg-dark-600 border border-dark-400 rounded-lg text-gray-200 text-sm outline-none focus:border-accent">
+                <option value="">Select time</option>
+                <option value="08:00 AM">08:00 AM</option><option value="09:00 AM">09:00 AM</option>
+                <option value="10:00 AM">10:00 AM</option><option value="11:00 AM">11:00 AM</option>
+                <option value="12:00 PM">12:00 PM</option><option value="01:00 PM">01:00 PM</option>
+                <option value="02:00 PM">02:00 PM</option><option value="03:00 PM">03:00 PM</option>
+                <option value="04:00 PM">04:00 PM</option><option value="05:00 PM">05:00 PM</option>
+                <option value="06:00 PM">06:00 PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-5">
+            <label class="block text-sm font-semibold text-gray-300 mb-2">Address <span class="text-red-500">*</span></label>
+            <textarea name="address" placeholder="Enter your full address" rows="3" required class="w-full px-4 py-3 bg-dark-600 border border-dark-400 rounded-lg text-gray-200 text-sm outline-none focus:border-accent resize-y"></textarea>
+          </div>
+          <div class="mb-5">
+            <label class="block text-sm font-semibold text-gray-300 mb-2">Additional Notes</label>
+            <textarea name="notes" placeholder="Any specific instructions..." rows="2" class="w-full px-4 py-3 bg-dark-600 border border-dark-400 rounded-lg text-gray-200 text-sm outline-none focus:border-accent resize-y"></textarea>
+          </div>
+          <button type="submit" class="w-full py-3.5 bg-accent text-white font-semibold rounded-lg hover:bg-accent-dark">✅ Confirm Booking</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- MY BOOKINGS with Order Tracker -->
+    <div id="myBookingsSection" {% if tab != 'my-bookings' %}style="display:none"{% endif %}>
+      {% for booking in bookings %}
+      <div class="order-tracker" id="tracker-{{ booking.booking_id }}">
+        <div class="order-tracker__header">
+          <div class="order-tracker__title">
+            <div class="order-tracker__title-icon">{{ booking.service.icon }}</div>
+            <div><h3>{{ booking.service.title }} — {{ booking.sub_service.name }}</h3><span>{{ booking.booking_id }}</span></div>
+          </div>
+          <div class="order-tracker__meta">
+            <div class="order-tracker__date">📅 {{ booking.date|date:"j M Y" }} at {{ booking.time }}</div>
+            <span class="order-tracker__price">₹{{ booking.price }}</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+          <div class="flex items-center gap-3">
+            <span class="status-badge status-badge--{{ booking.status }}">{{ booking.get_status_display_custom }}</span>
+            {% if booking.status == 'confirmed' or booking.status == 'assigned' %}
+            <a href="{% url 'cancel_booking' booking.booking_id %}" class="text-xs text-red-400 border border-red-400/30 px-3 py-1 rounded-full hover:bg-red-400/10" onclick="return confirm('Are you sure you want to cancel this booking?')">Cancel</a>
+            {% endif %}
+          </div>
+          <button class="order-tracker__toggle" onclick="document.getElementById('tracker-{{ booking.booking_id }}').classList.toggle('expanded')">
+            Track Order ▼
+          </button>
+        </div>
+        <div class="order-tracker__body">
+          <div class="tracker-stepper">
+            <div class="tracker-stepper__progress" style="width:{{ booking.progress_percent }}%"></div>
+            {% for stage in booking.get_tracking_stages %}
+            <div class="tracker-step {% if stage.completed %}completed{% endif %} {% if stage.is_active %}active{% endif %}">
+              <div class="tracker-step__circle">{% if stage.completed %}✓{% else %}{{ stage.icon }}{% endif %}</div>
+              <div><div class="tracker-step__label">{{ stage.label }}</div>{% if stage.timestamp %}<div class="tracker-step__time">{{ stage.timestamp }}</div>{% endif %}</div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="tracker-details">
+            <div class="tracker-detail-item">📍 <span><strong>Address:</strong> {{ booking.address }}</span></div>
+            <div class="tracker-detail-item">💳 <span><strong>Amount:</strong> ₹{{ booking.price }}</span></div>
+            {% if booking.notes %}<div class="tracker-detail-item" style="grid-column:1/-1">📝 <span><strong>Notes:</strong> {{ booking.notes }}</span></div>{% endif %}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="text-center py-20 text-gray-500">
+        <p class="text-4xl mb-4">📅</p>
+        <h3 class="text-lg font-semibold text-gray-400 mb-2">No bookings yet</h3>
+        <p class="mb-4">Book your first home service today!</p>
+        <a href="{% url 'services' %}" class="px-6 py-3 bg-accent text-white font-semibold rounded-lg">Browse Services</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Dynamic sub-service loading
+document.getElementById('bookService')?.addEventListener('change', function() {
+  var slug = this.value;
+  var subSelect = document.getElementById('bookSubService');
+  subSelect.innerHTML = '<option value="">Loading...</option>';
+  if (!slug) { subSelect.innerHTML = '<option value="">Select a sub-service</option>'; return; }
+  fetch('/api/sub-services/' + slug + '/')
+    .then(function(r) { return r.json(); })
+    .then(function(subs) {
+      subSelect.innerHTML = '<option value="">Select a sub-service</option>';
+      subs.forEach(function(s) {
+        subSelect.innerHTML += '<option value="' + s.id + '">' + s.name + ' — ₹' + s.price + ' (' + s.duration + ')</option>';
+      });
+    });
+});
+</script>
+{% endblock %}

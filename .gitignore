@@ -1,0 +1,35 @@
+# Django/Python ignores
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+db.sqlite3
+
+# Virtual Environments
+venv/
+env/
+.env/
+.venv/
+
+# Environment Variables - SUPER IMPORTANT
+.env
+.environ
+
+# Media files
+media/
+!media/.keep
+
+# Staticfiles
+staticfiles/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Project specific ignores
+locallink_deploy.zip
+"Final-Project-Guidelines (1).md"
+
+# IDE settings
+.vscode/
+.idea/

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static core_tags %}
+
+{% block title %}Pro Dashboard — Local Link{% endblock %}
+{% block page_id %}pro-dashboard{% endblock %}
+
+{% block content %}
+<section class="pt-36 pb-16 bg-dark-900">
+  <div class="max-w-6xl mx-auto px-6">
+    <h1 class="text-4xl font-bold text-white mb-3">Welcome, {{ user.first_name }}!</h1>
+    <p class="text-gray-400 text-lg">Manage your incoming service requests and active jobs.</p>
+  </div>
+</section>
+
+<section class="py-10 pb-24 bg-dark-800">
+  <div class="max-w-6xl mx-auto px-6">
+    <!-- Tabs -->
+    <div class="flex gap-1 bg-dark-600 rounded-lg p-1 mb-8 max-w-sm">
+      <a href="{% url 'pro_dashboard' %}?tab=new" class="flex-1 py-3 text-center font-semibold text-sm rounded-md {% if tab == 'new' %}bg-dark-700 text-accent{% else %}text-gray-400{% endif %}">New Requests</a>
+      <a href="{% url 'pro_dashboard' %}?tab=active" class="flex-1 py-3 text-center font-semibold text-sm rounded-md {% if tab == 'active' %}bg-dark-700 text-accent{% else %}text-gray-400{% endif %}">Active Jobs</a>
+    </div>
+
+    <div class="space-y-4">
+      {% for job in jobs %}
+      <div class="flex flex-col md:flex-row items-stretch bg-dark-700 border border-dark-500 rounded-2xl p-6 gap-6">
+        <!-- Icon -->
+        <div class="text-3xl w-14 h-14 flex items-center justify-center bg-dark-600 rounded-xl flex-shrink-0">{{ job.service.icon }}</div>
+        <!-- Info -->
+        <div class="flex-1">
+          <div class="flex flex-wrap justify-between items-start gap-2 mb-2">
+            <div>
+              <h4 class="font-semibold text-gray-200 mb-1">{{ job.sub_service.name }}</h4>
+              <span class="text-xs text-gray-500">ID: {{ job.booking_id }}</span>
+            </div>
+            <span class="status-badge status-badge--{{ job.status }}">{{ job.get_status_display_custom }}</span>
+          </div>
+          <p class="text-sm text-gray-400 mb-1">📅 {{ job.date|date:"j M Y" }} at {{ job.time }}</p>
+          <p class="text-sm text-gray-400 mb-1">📍 {{ job.address }}</p>
+          <p class="text-sm text-gray-400">👤 {{ job.customer.get_full_name }}</p>
+          {% if job.notes %}<p class="text-sm text-gray-500 mt-1 italic">📝 {{ job.notes }}</p>{% endif %}
+        </div>
+        <!-- Actions -->
+        <div class="flex flex-col gap-3 min-w-[140px] justify-center md:border-l md:border-dark-400 md:pl-6">
+          <span class="text-xl font-bold text-accent text-center mb-1">₹{{ job.price }}</span>
+          <form method="POST" action="{% url 'pro_update_status' %}">
+            {% csrf_token %}
+            <input type="hidden" name="booking_id" value="{{ job.booking_id }}">
+            {% if job.status == 'confirmed' %}
+              <input type="hidden" name="new_status" value="assigned">
+              <button type="submit" class="w-full py-2.5 bg-accent text-white text-sm font-semibold rounded-lg hover:bg-accent-dark">Accept Job</button>
+            {% elif job.status == 'assigned' %}
+              <input type="hidden" name="new_status" value="on-the-way">
+              <button type="submit" class="w-full py-2.5 bg-orange-500 text-white text-sm font-semibold rounded-lg hover:bg-orange-600">Start Travel</button>
+            {% elif job.status == 'on-the-way' %}
+              <input type="hidden" name="new_status" value="in-progress">
+              <button type="submit" class="w-full py-2.5 border border-green-500 text-green-400 text-sm font-semibold rounded-lg hover:bg-green-500/10">Begin Work</button>
+            {% elif job.status == 'in-progress' %}
+              <input type="hidden" name="new_status" value="completed">
+              <button type="submit" class="w-full py-2.5 bg-green-500 text-white text-sm font-semibold rounded-lg hover:bg-green-600">Mark Complete</button>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+      {% empty %}
+      <div class="text-center py-20 text-gray-500">
+        <p class="text-4xl mb-4">{% if tab == 'new' %}📥{% else %}💼{% endif %}</p>
+        <h3 class="text-lg font-semibold text-gray-400 mb-2">No {% if tab == 'new' %}new requests{% else %}active jobs{% endif %}</h3>
+        <p>{% if tab == 'new' %}New booking requests matching your category will appear here.{% else %}Accept some new requests to see them here.{% endif %}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
