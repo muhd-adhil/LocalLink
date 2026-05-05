@@ -147,6 +147,7 @@ def signup_view(request):
             message=f'Hi {first_name},\n\nClick the link below to verify your email:\n{verify_url}\n\nThanks,\nLocal Link Team',
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[email],
+            fail_silently=True,
         )
 
         messages.success(request, 'Account created! Please check your email to verify your account.')
@@ -230,6 +231,7 @@ def booking_view(request):
                 ),
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[request.user.email],
+                fail_silently=True,
             )
 
             # Notify professionals in this service category
@@ -248,6 +250,7 @@ def booking_view(request):
                     ),
                     from_email=settings.DEFAULT_FROM_EMAIL,
                     recipient_list=pro_emails,
+                    fail_silently=True,
                 )
         else:
             messages.error(request, 'Please fill in all required fields.')
@@ -377,6 +380,7 @@ def pro_update_status(request):
             ),
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[booking.customer.email],
+            fail_silently=True,
         )
 
     # If just accepted, go to active tab; otherwise stay on active
